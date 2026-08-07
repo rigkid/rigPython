@@ -1,0 +1,10 @@
+{
+  "name": "python",
+  "version": "0.1.0",
+  "license": "MIT",
+  "description": "rigPython hero — pack load smoke",
+  "window": { "width": 800, "height": 600, "title": "rigPython — python" },
+  "dependencies": [
+    { "name": "rigPython", "url": "https://github.com/rigkid/rigPython.git", "ref": "main" }
+  ]
+}

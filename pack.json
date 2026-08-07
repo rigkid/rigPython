@@ -1,0 +1,13 @@
+{
+  "name": "rigPython",
+  "url": "https://github.com/rigkid/rigPython.git",
+  "ref": "main",
+  "version": "0.1.0",
+  "author": "Rigkid",
+  "license": "MIT Rigkid Contributors",
+  "description": "Embedded Python host for artist sketches (CPython Development.Embed when found).",
+  "dependencies": [],
+  "include_paths": [
+    "src"
+  ]
+}
