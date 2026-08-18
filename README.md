@@ -20,17 +20,26 @@ auto py = std::make_shared<rigkit::rigPython>();
 packs->registerPack(py);
 // after init/setup:
 if (py->available()) {
-	py->eval("print(2 + 2)");
+	py->addLibPath(AppPaths::getDataDir());
+	py->runFile(AppPaths::joinPath(AppPaths::getDataDir(), "sketch.py"));
 }
 ```
+
+The hero puts the sketch on a `CCode` entity (language `python`). **rigCodeEditor**
+mirrors that buffer; Reload evals it. A tiny example `rig` module (`circle` /
+`rect` / `line` / `clear`) writes ECS shapes. Product packs do the same for
+their own helpers (`rigcad`).
 
 ## Hero
 
 ```bash
 cmake -S packs/rigPython/examples/python -B packs/rigPython/examples/python/build
 cmake --build packs/rigPython/examples/python/build
-./packs/rigPython/examples/python/build/bin/python/python --smoke
+./packs/rigPython/examples/python/build/bin/python --smoke
 ```
+
+`--smoke` runs `data/sketch.py`, requires spawned shapes, and exits.
+`--screenshot[=PATH]` writes a framebuffer PNG (used for this README).
 
 ## Pi note
 

@@ -65,4 +65,4 @@ jobs:
 
       - name: Embed smoke
         working-directory: host
-        run: "./packs/${PACK}/examples/${HERO}/build/bin/${HERO}/${HERO} --smoke"
+        run: "./packs/${PACK}/examples/${HERO}/build/bin/${HERO} --smoke"

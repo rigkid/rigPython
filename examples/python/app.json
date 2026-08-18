@@ -2,9 +2,14 @@
   "name": "python",
   "version": "0.1.0",
   "license": "MIT",
-  "description": "rigPython hero — pack load smoke",
-  "window": { "width": 800, "height": 600, "title": "rigPython — python" },
+  "description": "rigPython sketch runner — Code Editor + data/sketch.py via a tiny rig module",
+  "window": { "width": 1100, "height": 720, "title": "rigPython — python" },
   "dependencies": [
+    { "name": "rigComponent", "url": "https://github.com/rigkid/rigComponent.git", "ref": "main" },
+    { "name": "rigSystems", "url": "https://github.com/rigkid/rigSystems.git", "ref": "main" },
+    { "name": "rigProject", "url": "https://github.com/rigkid/rigProject.git", "ref": "main" },
+    { "name": "rigImGui", "url": "https://github.com/rigkid/rigImGui.git", "ref": "main" },
+    { "name": "rigCodeEditor", "url": "https://github.com/rigkid/rigCodeEditor.git", "ref": "main" },
     { "name": "rigPython", "url": "https://github.com/rigkid/rigPython.git", "ref": "main" }
   ]
 }
