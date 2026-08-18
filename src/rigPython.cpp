@@ -13,7 +13,8 @@
 namespace rigkit {
 
 rigPython::rigPython() : IPack("rigPython") {
-	setDescription("Embedded Python host for artist sketches");
+	
+
 }
 
 bool rigPython::init() {
