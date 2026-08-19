@@ -1,6 +1,7 @@
 #include "app.h"
 
 #include "rendering/U_gladGlfw.h"
+#include <cmath>
 #include <filesystem>
 #include <fstream>
 #include <iostream>
@@ -20,6 +21,9 @@
 #include "packs/rigImGui/src/MWindow.h"
 #include "packs/rigImGui/src/Mui.h"
 #include "packs/rigImGui/src/rigImGui.h"
+#include "packs/rigProject/src/rig/pages.h"
+#include "packs/rigProject/src/rig/pagesWindow.h"
+#include "packs/rigProject/src/rigProject.h"
 #include "packs/rigPython/src/PythonHost.h"
 #include "packs/rigPython/src/rigPython.h"
 #include "packs/rigSystems/src/rigSystems.h"
@@ -62,6 +66,7 @@ void PythonApp::bootstrapPacks() {
 	}
 	packs->registerPack<rigkit::rigComponent>();
 	packs->registerPack<rigkit::rigSystems>();
+	packs->registerPack<rigkit::rigProject>();
 	m_py = std::make_shared<rigkit::rigPython>();
 	packs->registerPack(m_py);
 	packs->registerPack<rigkit::rigImGui>();
@@ -167,6 +172,40 @@ int PythonApp::shapeCount() const {
 	return sketch::shapeCount();
 }
 
+void PythonApp::pollPageNav() {
+	if (!m_engine) {
+		return;
+	}
+	rig::PageNavInput in;
+	int designW = 0, designH = 0, fbW = 0, fbH = 0;
+	m_engine->getPresentSize(designW, designH, fbW, fbH);
+	const float sx = (fbW > 0) ? static_cast<float>(designW) / static_cast<float>(fbW) : 1.f;
+	const float sy = (fbH > 0) ? static_cast<float>(designH) / static_cast<float>(fbH) : 1.f;
+	float vx = 0.f, vy = 0.f, vw = 0.f, vh = 0.f;
+	if (auto* ui = m_engine->getUiManager(); ui && ui->centralViewRect(vx, vy, vw, vh)) {
+		in.viewX = vx * sx;
+		in.viewY = vy * sy;
+		in.viewW = vw * sx;
+		in.viewH = vh * sy;
+	} else if (designW > 0 && designH > 0) {
+		in.viewW = static_cast<float>(designW);
+		in.viewH = static_cast<float>(designH);
+	}
+	if (ImGui::GetCurrentContext()) {
+		const ImGuiIO& io = ImGui::GetIO();
+		const ImGuiViewport* vp = ImGui::GetMainViewport();
+		const float ox = vp ? vp->Pos.x : 0.f;
+		const float oy = vp ? vp->Pos.y : 0.f;
+		in.mouseX = (io.MousePos.x - ox) * sx;
+		in.mouseY = (io.MousePos.y - oy) * sy;
+		in.wheel = io.MouseWheel;
+		in.wheelH = io.MouseWheelH;
+		in.pan = io.MouseDown[0] || io.MouseDown[2];
+		in.blocked = io.WantCaptureMouse;
+	}
+	rig::pollPageNav(in);
+}
+
 bool PythonApp::runSmoke() {
 	if (!available()) {
 		spdlog::error("python — available()=false ({})", m_error.empty() ? "no embed" : m_error);
@@ -211,13 +250,16 @@ void PythonApp::setupUi() {
 			ImGui::DockBuilderSplitNode(left, ImGuiDir_Down, 0.28f, &leftBottom, &leftTop);
 			ImGui::DockBuilderDockWindow("Code Editor", leftTop);
 			ImGui::DockBuilderDockWindow("Sketch", leftBottom);
+			ImGui::DockBuilderDockWindow("Pages", leftBottom);
 			ImGui::DockBuilderFinish(dockspaceId);
 			mui->setDockLayoutBuilder(nullptr);
 		});
 	}
 	auto* wm = ui->getWindowManager();
 	wm->createWindow<SketchWindow>(this);
+	wm->createWindow<rig::PagesWindow>();
 	wm->showWindow("Sketch");
+	wm->showWindow("Pages");
 }
 
 void PythonApp::setup() {
@@ -314,5 +356,6 @@ void PythonApp::maybeScreenshot(float dt) {
 }
 
 void PythonApp::update(float dt) {
+	pollPageNav();
 	maybeScreenshot(dt);
 }

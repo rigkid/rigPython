@@ -26,9 +26,12 @@ if (py->available()) {
 ```
 
 The hero puts the sketch on a `CCode` entity (language `python`). **rigCodeEditor**
-mirrors that buffer; Reload evals it. A tiny example `rig` module (`circle` /
-`rect` / `line` / `clear`) writes ECS shapes. Product packs do the same for
-their own helpers (`rigcad`).
+mirrors that buffer; Reload evals it. A tiny example `rig` module covers the
+Graphics / `rigDraw` artist surface — retained `fill` / `stroke`, a matrix stack,
+a path builder, then 2D primitives that write ECS shapes. `page(w, h)` is `rig::makePage` from **rigProject** (`rig/pages.h`) — any app
+can add the same stacked board. Drag the canvas to pan, wheel to zoom. The
+**Pages** window switches Scroll vs One page and lists boards; PDF emit is **rigPdf**. Not a 1:1 port of another tool. Product packs inject
+their own helpers the same way (`rigcad`).
 
 ## Hero
 

@@ -29,6 +29,7 @@ class PythonApp : public rigkit::IApp {
   private:
 	void bootstrapPacks();
 	void setupUi();
+	void pollPageNav();
 	bool installBindings();
 	bool seedSketch();
 	std::string sketchText() const;

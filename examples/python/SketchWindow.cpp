@@ -19,7 +19,7 @@ void SketchWindow::renderContents() {
 		ImGui::TextColored(ImVec4(1.f, 0.45f, 0.35f, 1.f), "CPython not available");
 	}
 	ImGui::Text("Shapes: %d", m_app->shapeCount());
-	ImGui::TextUnformatted("Edit in Code Editor, then Reload.");
+	ImGui::TextUnformatted("Edit in Code Editor, then Reload. Pages window for view.");
 
 	if (ImGui::Button("Reload") && m_app->available()) {
 		m_app->reloadSketch();
