@@ -2,12 +2,12 @@
 
 #include <fstream>
 #include <memory>
-#include <sstream>
 #include <spdlog/spdlog.h>
-#include "core/pack/PackRegistry.h"
+#include <sstream>
 
 #if defined(RIGPYTHON_HAS_EMBED)
 #include <Python.h>
+#include "core/pack/PackRegistry.h"
 #endif
 
 namespace rigkit {
@@ -23,20 +23,20 @@ bool rigPython::init() {
 #if defined(RIGPYTHON_HAS_EMBED)
 	m_available = ensureInterpreter();
 	if (m_available) {
-		spdlog::info("[rigPython] init — CPython embed ready");
+		spdlog::info("[rigPython] init - CPython embed ready");
 	} else {
-		spdlog::warn("[rigPython] init — embed link present but interpreter failed: {}", m_lastError);
+		spdlog::warn("[rigPython] init - embed link present but interpreter failed: {}", m_lastError);
 	}
 #else
 	m_available = false;
 	m_lastError = "CPython Development.Embed not found at configure time";
-	spdlog::info("[rigPython] init — {}", m_lastError);
+	spdlog::info("[rigPython] init - {}", m_lastError);
 #endif
 	return true;
 }
 
 void rigPython::setup() {
-	spdlog::info("[rigPython] setup — available={} libPaths={}", m_available, m_libPaths.size());
+	spdlog::info("[rigPython] setup - available={} libPaths={}", m_available, m_libPaths.size());
 }
 
 void rigPython::cleanup() {

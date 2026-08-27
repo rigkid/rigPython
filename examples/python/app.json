@@ -2,8 +2,8 @@
   "name": "python",
   "version": "0.1.0",
   "license": "MIT",
-  "description": "rigPython sketch runner — Code Editor + data/sketch.py via a tiny rig module",
-  "window": { "width": 1100, "height": 720, "title": "rigPython — python" },
+  "description": "rigPython sketch runner - Code Editor + data/sketch.py via a tiny rig module",
+  "window": { "width": 1100, "height": 720, "title": "rigPython - python" },
   "dependencies": [
     { "name": "rigComponent", "url": "https://github.com/rigkid/rigComponent.git", "ref": "main" },
     { "name": "rigSystems", "url": "https://github.com/rigkid/rigSystems.git", "ref": "main" },

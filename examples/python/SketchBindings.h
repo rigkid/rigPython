@@ -10,7 +10,7 @@ class rigPython;
 namespace sketch {
 
 /**
- * @brief Inject the example `rig` module — retained style, then ECS shapes.
+ * @brief Inject the example `rig` module - retained style, then ECS shapes.
  * @details Needs CPython embed. Covers the Graphics / `rigDraw` artist surface
  * (fill/stroke, matrix, path, 2D primitives) without matching another tool's
  * API. Each primitive writes an entity through `rig::make*` + `CDrawStyle`.

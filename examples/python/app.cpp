@@ -1,25 +1,15 @@
 #include "app.h"
 
-#include "rendering/U_gladGlfw.h"
-#include <cmath>
-#include <filesystem>
-#include <fstream>
-#include <iostream>
-#include <spdlog/spdlog.h>
-#include <sstream>
-
-#include "SketchBindings.h"
-#include "SketchWindow.h"
-#include "core/RigKitEngine.h"
 #include "core/pack/MPack.h"
+#include "core/RigKitEngine.h"
 #include "core/util/AppPaths.h"
-#include "imgui_internal.h"
+#include "rendering/U_gladGlfw.h"
 #include "packs/rigCodeEditor/src/rigCodeEditor.h"
 #include "packs/rigComponent/src/CAssetRef.h"
 #include "packs/rigComponent/src/CCode.h"
 #include "packs/rigComponent/src/rigComponent.h"
-#include "packs/rigImGui/src/MWindow.h"
 #include "packs/rigImGui/src/Mui.h"
+#include "packs/rigImGui/src/MWindow.h"
 #include "packs/rigImGui/src/rigImGui.h"
 #include "packs/rigProject/src/rig/pages.h"
 #include "packs/rigProject/src/rig/pagesWindow.h"
@@ -27,15 +17,37 @@
 #include "packs/rigPython/src/PythonHost.h"
 #include "packs/rigPython/src/rigPython.h"
 #include "packs/rigSystems/src/rigSystems.h"
+#include "imgui_internal.h"
+#include "SketchBindings.h"
+#include "SketchWindow.h"
+
+#include <cmath>
+#include <filesystem>
+#include <fstream>
+#include <iostream>
+#include <spdlog/spdlog.h>
+#include <sstream>
 
 namespace {
 constexpr const char* kSketchEntity = "sketch.py";
+
+PythonApp* gNav = nullptr;
+GLFWscrollfun gPrevScroll = nullptr;
+
+void canvasScroll(GLFWwindow* w, double x, double y) {
+	if (gPrevScroll) {
+		gPrevScroll(w, x, y);
+	}
+	if (gNav) {
+		gNav->addCanvasScroll(static_cast<float>(x), static_cast<float>(y));
+	}
+}
 }
 
 PythonApp::PythonApp() {
 	window().width = 1100;
 	window().height = 720;
-	window().title = "rigPython — python";
+	window().title = "rigPython - python";
 	settings().appName = "python";
 }
 
@@ -51,7 +63,7 @@ void PythonApp::parseCommandLineArgs(const rigkit::CommandLineArgs& args) {
 		m_screenshot = true;
 	}
 	if (args.hasFlag("help") || args.hasFlag("h")) {
-		std::cout << "python — rigPython sketch runner\n\n"
+		std::cout << "python - rigPython sketch runner\n\n"
 				  << "  --smoke                 Run data/sketch.py, require shapes, exit\n"
 				  << "  --screenshot[=PATH]     Capture framebuffer PNG and exit\n"
 				  << "  --help\n";
@@ -198,36 +210,51 @@ void PythonApp::pollPageNav() {
 		const float oy = vp ? vp->Pos.y : 0.f;
 		in.mouseX = (io.MousePos.x - ox) * sx;
 		in.mouseY = (io.MousePos.y - oy) * sy;
-		in.wheel = io.MouseWheel;
-		in.wheelH = io.MouseWheelH;
 		in.pan = io.MouseDown[0] || io.MouseDown[2];
 		in.blocked = io.WantCaptureMouse;
 	}
+	in.wheel = m_wheelY;
+	in.wheelH = m_wheelX;
+	m_wheelX = 0.f;
+	m_wheelY = 0.f;
 	rig::pollPageNav(in);
+}
+
+void PythonApp::addCanvasScroll(float x, float y) {
+	m_wheelX += x;
+	m_wheelY += y;
+}
+
+void PythonApp::installCanvasScroll() {
+	if (!m_engine || !m_engine->getWindow()) {
+		return;
+	}
+	gNav = this;
+	gPrevScroll = glfwSetScrollCallback(m_engine->getWindow(), canvasScroll);
 }
 
 bool PythonApp::runSmoke() {
 	if (!available()) {
-		spdlog::error("python — available()=false ({})", m_error.empty() ? "no embed" : m_error);
+		spdlog::error("python - available()=false ({})", m_error.empty() ? "no embed" : m_error);
 		return false;
 	}
 	if (!reloadSketch()) {
-		spdlog::error("python — sketch failed: {}", m_error);
+		spdlog::error("python - sketch failed: {}", m_error);
 		return false;
 	}
 	if (shapeCount() <= 0) {
 		m_error = "sketch spawned no shapes";
-		spdlog::error("python — {}", m_error);
+		spdlog::error("python - {}", m_error);
 		return false;
 	}
-	spdlog::info("python — smoke ok shapes={} stdout={}", shapeCount(), m_stdout);
+	spdlog::info("python - smoke ok shapes={} stdout={}", shapeCount(), m_stdout);
 	return true;
 }
 
 void PythonApp::setupUi() {
 	auto* ui = m_engine->getUiManager();
 	if (!ui || !ui->getWindowManager()) {
-		spdlog::warn("python — no IMui");
+		spdlog::warn("python - no IMui");
 		return;
 	}
 	if (auto* mui = dynamic_cast<rigkit::Mui*>(ui)) {
@@ -263,15 +290,16 @@ void PythonApp::setupUi() {
 }
 
 void PythonApp::setup() {
-	spdlog::info("python — sketch runner");
+	spdlog::info("python - sketch runner");
 	m_engine->setClearColor(0.10f, 0.11f, 0.14f, 1.0f);
 
 	bootstrapPacks();
+	installCanvasScroll();
 	if (!installBindings()) {
-		spdlog::error("python — {}", m_error);
+		spdlog::error("python - {}", m_error);
 	}
 	if (!seedSketch()) {
-		spdlog::error("python — {}", m_error);
+		spdlog::error("python - {}", m_error);
 	}
 
 	if (m_smoke) {
@@ -283,9 +311,9 @@ void PythonApp::setup() {
 	}
 
 	if (m_error.empty() && !reloadSketch()) {
-		spdlog::error("python — {}", m_error);
+		spdlog::error("python - {}", m_error);
 	} else if (m_error.empty()) {
-		spdlog::info("python — sketch ok shapes={} ({})", shapeCount(), m_stdout);
+		spdlog::info("python - sketch ok shapes={} ({})", shapeCount(), m_stdout);
 	}
 
 	setupUi();
@@ -343,7 +371,7 @@ void PythonApp::maybeScreenshot(float dt) {
 		fs::create_directories(dest.parent_path(), ec);
 		fs::copy_file(newest, dest, fs::copy_options::overwrite_existing, ec);
 		if (ec) {
-			spdlog::error("screenshot: copy failed — {}", ec.message());
+			spdlog::error("screenshot: copy failed - {}", ec.message());
 			m_screenshot = false;
 			std::exit(1);
 		}

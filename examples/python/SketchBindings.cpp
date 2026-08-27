@@ -1,16 +1,15 @@
 #include "SketchBindings.h"
 
-#include <cmath>
-#include <vector>
-
-#include <glm/gtc/matrix_transform.hpp>
-
 #include "ecs/MEcs.h"
 #include "packs/rigComponent/src/CDrawStyle.h"
 #include "packs/rigComponent/src/CTransform.h"
 #include "packs/rigComponent/src/rig.h"
 #include "packs/rigProject/src/rig/pages.h"
 #include "packs/rigPython/src/rigPython.h"
+
+#include <cmath>
+#include <glm/gtc/matrix_transform.hpp>
+#include <vector>
 
 #if defined(RIGPYTHON_HAS_EMBED)
 #include <Python.h>
@@ -701,21 +700,21 @@ PyMethodDef kMethods[] = {
 	{"fill", py_fill, METH_VARARGS, "fill(None|gray|r,g,b[,a])"},
 	{"stroke", py_stroke, METH_VARARGS, "stroke(None|gray|r,g,b[,a])"},
 	{"strokeWidth", py_strokeWidth, METH_VARARGS, "strokeWidth(w)"},
-	{"fillOpacity", py_fillOpacity, METH_VARARGS, "fillOpacity(a) — scales fill alpha"},
+	{"fillOpacity", py_fillOpacity, METH_VARARGS, "fillOpacity(a) - scales fill alpha"},
 	{"noFill", py_noFill, METH_NOARGS, "noFill()"},
 	{"noStroke", py_noStroke, METH_NOARGS, "noStroke()"},
 	{"pushMatrix", py_pushMatrix, METH_NOARGS, "pushMatrix()"},
 	{"popMatrix", py_popMatrix, METH_NOARGS, "popMatrix()"},
-	{"save", py_pushMatrix, METH_NOARGS, "save() — same as pushMatrix"},
-	{"restore", py_popMatrix, METH_NOARGS, "restore() — same as popMatrix"},
+	{"save", py_pushMatrix, METH_NOARGS, "save() - same as pushMatrix"},
+	{"restore", py_popMatrix, METH_NOARGS, "restore() - same as popMatrix"},
 	{"resetMatrix", py_resetMatrix, METH_NOARGS, "resetMatrix()"},
 	{"translate", py_translate, METH_VARARGS, "translate(x, y)"},
-	{"rotate", py_rotate, METH_VARARGS, "rotate(radians) — Graphics / glm"},
+	{"rotate", py_rotate, METH_VARARGS, "rotate(radians) - Graphics / glm"},
 	{"scale", py_scale, METH_VARARGS, "scale(s) or scale(sx, sy)"},
-	{"circle", py_circle, METH_VARARGS, "circle(x, y, r) — centre"},
-	{"rect", py_rect, METH_VARARGS, "rect(x, y, w, h) — top-left"},
-	{"ellipse", py_ellipse, METH_VARARGS, "ellipse(x, y, w, h) — centre"},
-	{"oval", py_oval, METH_VARARGS, "oval(x, y, w, h) — top-left ellipse"},
+	{"circle", py_circle, METH_VARARGS, "circle(x, y, r) - centre"},
+	{"rect", py_rect, METH_VARARGS, "rect(x, y, w, h) - top-left"},
+	{"ellipse", py_ellipse, METH_VARARGS, "ellipse(x, y, w, h) - centre"},
+	{"oval", py_oval, METH_VARARGS, "oval(x, y, w, h) - top-left ellipse"},
 	{"line", py_line, METH_VARARGS, "line(x1,y1,x2,y2) or line((x1,y1),(x2,y2))"},
 	{"triangle", py_triangle, METH_VARARGS, "triangle(x1,y1,x2,y2,x3,y3)"},
 	{"polygon", py_polygon, METH_VARARGS, "polygon((x,y), ...)"},
@@ -727,11 +726,11 @@ PyMethodDef kMethods[] = {
 	{"beginPath", py_beginPath, METH_NOARGS, "beginPath()"},
 	{"moveTo", py_moveTo, METH_VARARGS, "moveTo(x, y)"},
 	{"lineTo", py_lineTo, METH_VARARGS, "lineTo(x, y)"},
-	{"curveTo", py_curveTo, METH_VARARGS, "curveTo(c1x,c1y,c2x,c2y,x,y) — end point only"},
+	{"curveTo", py_curveTo, METH_VARARGS, "curveTo(c1x,c1y,c2x,c2y,x,y) - end point only"},
 	{"closePath", py_closePath, METH_NOARGS, "closePath()"},
-	{"drawPath", py_drawPath, METH_NOARGS, "drawPath() — paint current path"},
-	{"page", py_page, METH_VARARGS, "page() or page(w, h[, unit]) — rig::makePage"},
-	{"clear", py_clear, METH_NOARGS, "clear() — destroy sketch entities"},
+	{"drawPath", py_drawPath, METH_NOARGS, "drawPath() - paint current path"},
+	{"page", py_page, METH_VARARGS, "page() or page(w, h[, unit]) - rig::makePage"},
+	{"clear", py_clear, METH_NOARGS, "clear() - destroy sketch entities"},
 	{nullptr, nullptr, 0, nullptr},
 };
 

@@ -2,6 +2,7 @@
 
 #include <memory>
 #include <string>
+
 #include "core/IApp.h"
 #include "core/util/CommandLineArgs.h"
 
@@ -20,6 +21,7 @@ class PythonApp : public rigkit::IApp {
 
 	bool smokeFailed() const { return m_smoke && !m_smokeOk; }
 
+	void addCanvasScroll(float x, float y);
 	bool reloadSketch();
 	bool available() const;
 	int shapeCount() const;
@@ -30,6 +32,7 @@ class PythonApp : public rigkit::IApp {
 	void bootstrapPacks();
 	void setupUi();
 	void pollPageNav();
+	void installCanvasScroll();
 	bool installBindings();
 	bool seedSketch();
 	std::string sketchText() const;
@@ -46,4 +49,6 @@ class PythonApp : public rigkit::IApp {
 	std::string m_sketchPath;
 	std::string m_stdout;
 	std::string m_error;
+	float m_wheelX = 0.f;
+	float m_wheelY = 0.f;
 };

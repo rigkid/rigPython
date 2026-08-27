@@ -10,7 +10,7 @@ Embedded **Python** host for artist sketches (`sketch.py`).
 
 CPython **Development.Embed** is linked when CMake finds it (`RIGPYTHON_EMBED=ON`,
 default). Then `available()` is true and `eval` / `runFile` run source. If Python
-headers/libs are missing, the pack still builds and `available()` stays false —
+headers/libs are missing, the pack still builds and `available()` stays false  - 
 no fake eval.
 
 ## Usage
@@ -27,8 +27,8 @@ if (py->available()) {
 
 The hero puts the sketch on a `CCode` entity (language `python`). **rigCodeEditor**
 mirrors that buffer; Reload evals it. A tiny example `rig` module covers the
-Graphics / `rigDraw` artist surface — retained `fill` / `stroke`, a matrix stack,
-a path builder, then 2D primitives that write ECS shapes. `page(w, h)` is `rig::makePage` from **rigProject** (`rig/pages.h`) — any app
+Graphics / `rigDraw` artist surface - retained `fill` / `stroke`, a matrix stack,
+a path builder, then 2D primitives that write ECS shapes. `page(w, h)` is `rig::makePage` from **rigProject** (`rig/pages.h`) - any app
 can add the same stacked board. Drag the canvas to pan, wheel to zoom. The
 **Pages** window switches Scroll vs One page and lists boards; PDF emit is **rigPdf**. Not a 1:1 port of another tool. Product packs inject
 their own helpers the same way (`rigcad`).
@@ -46,7 +46,7 @@ cmake --build packs/rigPython/examples/python/build
 
 ## Pi note
 
-Desktop-first. Linking a full CPython on Raspberry Pi is optional and heavy —
+Desktop-first. Linking a full CPython on Raspberry Pi is optional and heavy  - 
 keep off lean install apps; gate on `available()`.
 
 ## License

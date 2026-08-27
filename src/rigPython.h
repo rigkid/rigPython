@@ -2,7 +2,6 @@
 
 #include <string>
 #include <vector>
-
 #include "core/pack/IPack.h"
 
 namespace rigkit {

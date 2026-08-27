@@ -10,7 +10,7 @@ void SketchWindow::renderContents() {
 		return;
 	}
 
-	ImGui::TextUnformatted("rigPython — run sketch");
+	ImGui::TextUnformatted("rigPython - run sketch");
 	ImGui::Separator();
 
 	if (m_app->available()) {

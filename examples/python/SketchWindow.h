@@ -1,7 +1,6 @@
 #pragma once
 
 #include "packs/rigImGui/src/IWindow.h"
-
 class PythonApp;
 
 class SketchWindow : public rigkit::IWindow {

@@ -26,7 +26,7 @@ if(_rigPython_has_embed)
 	if(WIN32)
 		# Apps need python3xx.dll next to the exe, plus a ._pth so the isolated
 		# embed finds the install stdlib. add_rigkit_application deploys
-		# RIGKIT_RUNTIME_FILES via POST_BUILD. Resolve the DLL here — the
+		# RIGKIT_RUNTIME_FILES via POST_BUILD. Resolve the DLL here - the
 		# Python3::Python imported target is not visible at app scope.
 		get_target_property(_rigPython_dll Python3::Python IMPORTED_LOCATION_RELEASE)
 		if(NOT _rigPython_dll)
@@ -43,5 +43,5 @@ if(_rigPython_has_embed)
 	endif()
 	message(STATUS "Configured pack: ${PACK_NAME} (CPython embed ${Python3_VERSION})")
 else()
-	message(STATUS "Configured pack: ${PACK_NAME} (no CPython embed — available()=false)")
+	message(STATUS "Configured pack: ${PACK_NAME} (no CPython embed - available()=false)")
 endif()
