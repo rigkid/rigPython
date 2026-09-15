@@ -9,6 +9,7 @@
     { "name": "rigSystems", "url": "https://github.com/rigkid/rigSystems.git", "ref": "main" },
     { "name": "rigProject", "url": "https://github.com/rigkid/rigProject.git", "ref": "main" },
     { "name": "rigImGui", "url": "https://github.com/rigkid/rigImGui.git", "ref": "main" },
+    { "name": "rigDocumentShell", "url": "https://github.com/rigkid/rigDocumentShell.git", "ref": "main" },
     { "name": "rigCodeEditor", "url": "https://github.com/rigkid/rigCodeEditor.git", "ref": "main" },
     { "name": "rigPython", "url": "https://github.com/rigkid/rigPython.git", "ref": "main" }
   ]

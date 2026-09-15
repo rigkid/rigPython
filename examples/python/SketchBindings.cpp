@@ -1,14 +1,10 @@
 #include "SketchBindings.h"
 
 #include "ecs/MEcs.h"
-#include "packs/rigComponent/src/CDrawStyle.h"
-#include "packs/rigComponent/src/CTransform.h"
 #include "packs/rigComponent/src/rig.h"
 #include "packs/rigProject/src/rig/pages.h"
 #include "packs/rigPython/src/rigPython.h"
 
-#include <cmath>
-#include <glm/gtc/matrix_transform.hpp>
 #include <vector>
 
 #if defined(RIGPYTHON_HAS_EMBED)
@@ -20,129 +16,12 @@ namespace {
 
 #if defined(RIGPYTHON_HAS_EMBED)
 
-struct Runtime {
-	rigkit::MEcs* ecs = nullptr;
-	std::vector<entt::entity> entities;
-	bool hasFill = true;
-	bool hasStroke = false;
-	float fillR = 1.f, fillG = 1.f, fillB = 1.f, fillA = 1.f;
-	float strokeR = 0.f, strokeG = 0.f, strokeB = 0.f, strokeA = 1.f;
-	float strokeWidth = 1.f;
-	float fillOpacity = 1.f;
-	glm::mat4 model{1.f};
-	std::vector<glm::mat4> matrixStack;
-	std::vector<glm::vec2> path;
-	bool pathClosed = false;
-};
-
-
-
-Runtime* g_rt = nullptr;
-
-void resetStyle() {
-	if (!g_rt) {
-		return;
-	}
-	g_rt->hasFill = true;
-	g_rt->hasStroke = false;
-	g_rt->fillR = g_rt->fillG = g_rt->fillB = g_rt->fillA = 1.f;
-	g_rt->strokeR = g_rt->strokeG = g_rt->strokeB = 0.f;
-	g_rt->strokeA = 1.f;
-	g_rt->strokeWidth = 1.f;
-	g_rt->fillOpacity = 1.f;
-	g_rt->model = glm::mat4(1.f);
-	g_rt->matrixStack.clear();
-	g_rt->path.clear();
-	g_rt->pathClosed = false;
-}
-
-void destroyTracked() {
-	if (!g_rt || !g_rt->ecs) {
-		resetStyle();
-		return;
-	}
-	for (auto e : g_rt->entities) {
-		if (g_rt->ecs->registry().valid(e)) {
-			g_rt->ecs->destroyEntity(e);
-		}
-	}
-	g_rt->entities.clear();
-	rig::clearPages();
-	resetStyle();
-}
-
 bool requireRt(const char* fn) {
-	if (g_rt && g_rt->ecs) {
+	if (rig::currentEcs()) {
 		return true;
 	}
 	PyErr_Format(PyExc_RuntimeError, "rig.%s: no ECS", fn);
 	return false;
-}
-
-void track(entt::entity e) {
-	if (e == entt::null) {
-		return;
-	}
-	g_rt->entities.push_back(e);
-	rig::placeOnPage(*g_rt->ecs, e);
-}
-
-glm::vec2 xfPoint(float x, float y) {
-	const glm::vec4 p = g_rt->model * glm::vec4(x, y, 0.f, 1.f);
-	return {p.x, p.y};
-}
-
-float linearSx() {
-	return glm::length(glm::vec2(g_rt->model[0][0], g_rt->model[0][1]));
-}
-
-float linearSy() {
-	return glm::length(glm::vec2(g_rt->model[1][0], g_rt->model[1][1]));
-}
-
-float linearRotZ() {
-	return std::atan2(g_rt->model[0][1], g_rt->model[0][0]);
-}
-
-float avgScale() {
-	return 0.5f * (linearSx() + linearSy());
-}
-
-float rotDegrees() {
-	return linearRotZ() * (180.f / 3.14159265f);
-}
-
-void setRotZ(entt::entity e, float rad) {
-	if (e == entt::null || std::fabs(rad) < 1e-6f) {
-		return;
-	}
-	if (!g_rt->ecs->hasComponent<rigkit::ecs::CTransform>(e)) {
-		return;
-	}
-	g_rt->ecs->getComponent<rigkit::ecs::CTransform>(e).setEulerRadians({0.f, 0.f, rad});
-}
-
-rigkit::ecs::CDrawStyle currentStyle() {
-	rigkit::ecs::CDrawStyle s;
-	s.hasFill = g_rt->hasFill;
-	s.hasStroke = g_rt->hasStroke;
-	s.setFillColor(g_rt->fillR, g_rt->fillG, g_rt->fillB, g_rt->fillA * g_rt->fillOpacity);
-	s.setStrokeColor(g_rt->strokeR, g_rt->strokeG, g_rt->strokeB, g_rt->strokeA);
-	s.strokeWidth = g_rt->strokeWidth;
-	return s;
-}
-
-bool hasPaint() {
-	return g_rt && (g_rt->hasFill || g_rt->hasStroke);
-}
-
-rigkit::ecs::CDrawStyle lineStyle() {
-	if (g_rt->hasStroke) {
-		return rig::stroke(g_rt->strokeR, g_rt->strokeG, g_rt->strokeB, g_rt->strokeA,
-						   g_rt->strokeWidth);
-	}
-	return rig::stroke(g_rt->fillR, g_rt->fillG, g_rt->fillB, g_rt->fillA * g_rt->fillOpacity,
-					   g_rt->strokeWidth);
 }
 
 bool parseColor(PyObject* args, bool* isNone, float* r, float* g, float* b, float* a) {
@@ -195,6 +74,16 @@ bool parseColor(PyObject* args, bool* isNone, float* r, float* g, float* b, floa
 	return false;
 }
 
+bool parsePoint(PyObject* obj, double* x, double* y) {
+	return PyArg_ParseTuple(obj, "dd", x, y) != 0;
+}
+
+void placeCreated(entt::entity e) {
+	if (auto* ecs = rig::currentEcs()) {
+		rig::placeOnPage(*ecs, e);
+	}
+}
+
 PyObject* py_fill(PyObject*, PyObject* args) {
 	if (!requireRt("fill")) {
 		return nullptr;
@@ -205,13 +94,9 @@ PyObject* py_fill(PyObject*, PyObject* args) {
 		return nullptr;
 	}
 	if (none) {
-		g_rt->hasFill = false;
+		rig::noFill();
 	} else {
-		g_rt->hasFill = true;
-		g_rt->fillR = r;
-		g_rt->fillG = g;
-		g_rt->fillB = b;
-		g_rt->fillA = a;
+		rig::setFill(r, g, b, a);
 	}
 	Py_RETURN_NONE;
 }
@@ -226,13 +111,9 @@ PyObject* py_stroke(PyObject*, PyObject* args) {
 		return nullptr;
 	}
 	if (none) {
-		g_rt->hasStroke = false;
+		rig::noStroke();
 	} else {
-		g_rt->hasStroke = true;
-		g_rt->strokeR = r;
-		g_rt->strokeG = g;
-		g_rt->strokeB = b;
-		g_rt->strokeA = a;
+		rig::setStroke(r, g, b, a);
 	}
 	Py_RETURN_NONE;
 }
@@ -245,7 +126,7 @@ PyObject* py_strokeWidth(PyObject*, PyObject* args) {
 	if (!PyArg_ParseTuple(args, "d", &w)) {
 		return nullptr;
 	}
-	g_rt->strokeWidth = static_cast<float>(w);
+	rig::setStrokeWidth(static_cast<float>(w));
 	Py_RETURN_NONE;
 }
 
@@ -257,7 +138,7 @@ PyObject* py_fillOpacity(PyObject*, PyObject* args) {
 	if (!PyArg_ParseTuple(args, "d", &o)) {
 		return nullptr;
 	}
-	g_rt->fillOpacity = static_cast<float>(o);
+	rig::setFillOpacity(static_cast<float>(o));
 	Py_RETURN_NONE;
 }
 
@@ -265,7 +146,7 @@ PyObject* py_noFill(PyObject*, PyObject*) {
 	if (!requireRt("noFill")) {
 		return nullptr;
 	}
-	g_rt->hasFill = false;
+	rig::noFill();
 	Py_RETURN_NONE;
 }
 
@@ -273,7 +154,7 @@ PyObject* py_noStroke(PyObject*, PyObject*) {
 	if (!requireRt("noStroke")) {
 		return nullptr;
 	}
-	g_rt->hasStroke = false;
+	rig::noStroke();
 	Py_RETURN_NONE;
 }
 
@@ -281,7 +162,7 @@ PyObject* py_pushMatrix(PyObject*, PyObject*) {
 	if (!requireRt("pushMatrix")) {
 		return nullptr;
 	}
-	g_rt->matrixStack.push_back(g_rt->model);
+	rig::pushMatrix();
 	Py_RETURN_NONE;
 }
 
@@ -289,10 +170,7 @@ PyObject* py_popMatrix(PyObject*, PyObject*) {
 	if (!requireRt("popMatrix")) {
 		return nullptr;
 	}
-	if (!g_rt->matrixStack.empty()) {
-		g_rt->model = g_rt->matrixStack.back();
-		g_rt->matrixStack.pop_back();
-	}
+	rig::popMatrix();
 	Py_RETURN_NONE;
 }
 
@@ -300,8 +178,7 @@ PyObject* py_resetMatrix(PyObject*, PyObject*) {
 	if (!requireRt("resetMatrix")) {
 		return nullptr;
 	}
-	g_rt->model = glm::mat4(1.f);
-	g_rt->matrixStack.clear();
+	rig::resetMatrix();
 	Py_RETURN_NONE;
 }
 
@@ -313,8 +190,7 @@ PyObject* py_translate(PyObject*, PyObject* args) {
 	if (!PyArg_ParseTuple(args, "dd", &x, &y)) {
 		return nullptr;
 	}
-	g_rt->model =
-		glm::translate(g_rt->model, glm::vec3(static_cast<float>(x), static_cast<float>(y), 0.f));
+	rig::translate(static_cast<float>(x), static_cast<float>(y));
 	Py_RETURN_NONE;
 }
 
@@ -326,7 +202,7 @@ PyObject* py_rotate(PyObject*, PyObject* args) {
 	if (!PyArg_ParseTuple(args, "d", &angle)) {
 		return nullptr;
 	}
-	g_rt->model = glm::rotate(g_rt->model, static_cast<float>(angle), glm::vec3(0.f, 0.f, 1.f));
+	rig::rotate(static_cast<float>(angle));
 	Py_RETURN_NONE;
 }
 
@@ -340,12 +216,12 @@ PyObject* py_scale(PyObject*, PyObject* args) {
 		if (!PyArg_ParseTuple(args, "d", &sx)) {
 			return nullptr;
 		}
-		sy = sx;
+		rig::scale(static_cast<float>(sx));
 	} else if (!PyArg_ParseTuple(args, "dd", &sx, &sy)) {
 		return nullptr;
+	} else {
+		rig::scale(static_cast<float>(sx), static_cast<float>(sy));
 	}
-	g_rt->model =
-		glm::scale(g_rt->model, glm::vec3(static_cast<float>(sx), static_cast<float>(sy), 1.f));
 	Py_RETURN_NONE;
 }
 
@@ -357,20 +233,7 @@ PyObject* py_circle(PyObject*, PyObject* args) {
 	if (!PyArg_ParseTuple(args, "ddd", &x, &y, &r)) {
 		return nullptr;
 	}
-	if (!hasPaint()) {
-		Py_RETURN_NONE;
-	}
-	const auto p = xfPoint(static_cast<float>(x), static_cast<float>(y));
-	const float sx = linearSx();
-	const float sy = linearSy();
-	if (std::fabs(sx - sy) < 1e-4f) {
-		track(rig::makeCircle(p.x, p.y, static_cast<float>(r) * sx, currentStyle()));
-	} else {
-		auto e = rig::makeEllipse(p.x, p.y, static_cast<float>(r) * 2.f * sx,
-								  static_cast<float>(r) * 2.f * sy, currentStyle());
-		setRotZ(e, linearRotZ());
-		track(e);
-	}
+	rig::circle(static_cast<float>(x), static_cast<float>(y), static_cast<float>(r));
 	Py_RETURN_NONE;
 }
 
@@ -382,14 +245,8 @@ PyObject* py_rect(PyObject*, PyObject* args) {
 	if (!PyArg_ParseTuple(args, "dddd", &x, &y, &w, &h)) {
 		return nullptr;
 	}
-	if (!hasPaint()) {
-		Py_RETURN_NONE;
-	}
-	const auto p = xfPoint(static_cast<float>(x), static_cast<float>(y));
-	auto e = rig::makeRect(p.x, p.y, static_cast<float>(w) * linearSx(),
-						   static_cast<float>(h) * linearSy(), currentStyle());
-	setRotZ(e, linearRotZ());
-	track(e);
+	rig::rect(static_cast<float>(x), static_cast<float>(y), static_cast<float>(w),
+			  static_cast<float>(h));
 	Py_RETURN_NONE;
 }
 
@@ -401,14 +258,8 @@ PyObject* py_ellipse(PyObject*, PyObject* args) {
 	if (!PyArg_ParseTuple(args, "dddd", &x, &y, &w, &h)) {
 		return nullptr;
 	}
-	if (!hasPaint()) {
-		Py_RETURN_NONE;
-	}
-	const auto p = xfPoint(static_cast<float>(x), static_cast<float>(y));
-	auto e = rig::makeEllipse(p.x, p.y, static_cast<float>(w) * linearSx(),
-							  static_cast<float>(h) * linearSy(), currentStyle());
-	setRotZ(e, linearRotZ());
-	track(e);
+	rig::ellipse(static_cast<float>(x), static_cast<float>(y), static_cast<float>(w),
+				 static_cast<float>(h));
 	Py_RETURN_NONE;
 }
 
@@ -420,21 +271,9 @@ PyObject* py_oval(PyObject*, PyObject* args) {
 	if (!PyArg_ParseTuple(args, "dddd", &x, &y, &w, &h)) {
 		return nullptr;
 	}
-	if (!hasPaint()) {
-		Py_RETURN_NONE;
-	}
-	const float cx = static_cast<float>(x + w * 0.5);
-	const float cy = static_cast<float>(y + h * 0.5);
-	const auto p = xfPoint(cx, cy);
-	auto e = rig::makeEllipse(p.x, p.y, static_cast<float>(w) * linearSx(),
-							  static_cast<float>(h) * linearSy(), currentStyle());
-	setRotZ(e, linearRotZ());
-	track(e);
+	rig::oval(static_cast<float>(x), static_cast<float>(y), static_cast<float>(w),
+			  static_cast<float>(h));
 	Py_RETURN_NONE;
-}
-
-bool parsePoint(PyObject* obj, double* x, double* y) {
-	return PyArg_ParseTuple(obj, "dd", x, y) != 0;
 }
 
 PyObject* py_line(PyObject*, PyObject* args) {
@@ -458,12 +297,8 @@ PyObject* py_line(PyObject*, PyObject* args) {
 		PyErr_SetString(PyExc_TypeError, "line((x1, y1), (x2, y2)) or line(x1, y1, x2, y2)");
 		return nullptr;
 	}
-	if (!g_rt->hasStroke && !g_rt->hasFill) {
-		Py_RETURN_NONE;
-	}
-	const auto a = xfPoint(static_cast<float>(x1), static_cast<float>(y1));
-	const auto b = xfPoint(static_cast<float>(x2), static_cast<float>(y2));
-	track(rig::makeLine(a.x, a.y, b.x, b.y, lineStyle()));
+	rig::line(static_cast<float>(x1), static_cast<float>(y1), static_cast<float>(x2),
+			  static_cast<float>(y2));
 	Py_RETURN_NONE;
 }
 
@@ -475,13 +310,8 @@ PyObject* py_triangle(PyObject*, PyObject* args) {
 	if (!PyArg_ParseTuple(args, "dddddd", &x1, &y1, &x2, &y2, &x3, &y3)) {
 		return nullptr;
 	}
-	if (!hasPaint()) {
-		Py_RETURN_NONE;
-	}
-	std::vector<glm::vec2> pts = {xfPoint(static_cast<float>(x1), static_cast<float>(y1)),
-								  xfPoint(static_cast<float>(x2), static_cast<float>(y2)),
-								  xfPoint(static_cast<float>(x3), static_cast<float>(y3))};
-	track(rig::makePolygon(std::move(pts), true, currentStyle()));
+	rig::triangle(static_cast<float>(x1), static_cast<float>(y1), static_cast<float>(x2),
+				  static_cast<float>(y2), static_cast<float>(x3), static_cast<float>(y3));
 	Py_RETURN_NONE;
 }
 
@@ -502,12 +332,9 @@ PyObject* py_polygon(PyObject*, PyObject* args) {
 			PyErr_SetString(PyExc_TypeError, "polygon points are (x, y) tuples");
 			return nullptr;
 		}
-		pts.push_back(xfPoint(static_cast<float>(x), static_cast<float>(y)));
+		pts.push_back({static_cast<float>(x), static_cast<float>(y)});
 	}
-	if (!hasPaint()) {
-		Py_RETURN_NONE;
-	}
-	track(rig::makePolygon(std::move(pts), true, currentStyle()));
+	rig::polygon(pts);
 	Py_RETURN_NONE;
 }
 
@@ -519,13 +346,8 @@ PyObject* py_regularPolygon(PyObject*, PyObject* args) {
 	if (!PyArg_ParseTuple(args, "dddd|d", &x, &y, &r, &sides, &rot)) {
 		return nullptr;
 	}
-	if (!hasPaint()) {
-		Py_RETURN_NONE;
-	}
-	const auto p = xfPoint(static_cast<float>(x), static_cast<float>(y));
-	track(rig::makeRegularPolygon(p.x, p.y, static_cast<float>(r) * avgScale(),
-								  static_cast<int>(sides), static_cast<float>(rot) + rotDegrees(),
-								  currentStyle()));
+	rig::regularPolygon(static_cast<float>(x), static_cast<float>(y), static_cast<float>(r),
+						static_cast<int>(sides), static_cast<float>(rot));
 	Py_RETURN_NONE;
 }
 
@@ -537,14 +359,8 @@ PyObject* py_star(PyObject*, PyObject* args) {
 	if (!PyArg_ParseTuple(args, "dddd|dd", &x, &y, &r, &inner, &points, &rot)) {
 		return nullptr;
 	}
-	if (!hasPaint()) {
-		Py_RETURN_NONE;
-	}
-	const auto p = xfPoint(static_cast<float>(x), static_cast<float>(y));
-	const float s = avgScale();
-	track(rig::makeStar(p.x, p.y, static_cast<float>(r) * s, static_cast<float>(inner) * s,
-						static_cast<int>(points), static_cast<float>(rot) + rotDegrees(),
-						currentStyle()));
+	rig::star(static_cast<float>(x), static_cast<float>(y), static_cast<float>(r),
+			  static_cast<float>(inner), static_cast<int>(points), static_cast<float>(rot));
 	Py_RETURN_NONE;
 }
 
@@ -557,13 +373,8 @@ PyObject* py_arc(PyObject*, PyObject* args) {
 	if (!PyArg_ParseTuple(args, "ddddd|p", &x, &y, &r, &start, &end, &pie)) {
 		return nullptr;
 	}
-	if (!hasPaint()) {
-		Py_RETURN_NONE;
-	}
-	const auto p = xfPoint(static_cast<float>(x), static_cast<float>(y));
-	const float d = rotDegrees();
-	track(rig::makeArc(p.x, p.y, static_cast<float>(r) * avgScale(), static_cast<float>(start) + d,
-					   static_cast<float>(end) + d, pie != 0, currentStyle()));
+	rig::arc(static_cast<float>(x), static_cast<float>(y), static_cast<float>(r),
+			 static_cast<float>(start), static_cast<float>(end), pie != 0);
 	Py_RETURN_NONE;
 }
 
@@ -575,13 +386,8 @@ PyObject* py_ring(PyObject*, PyObject* args) {
 	if (!PyArg_ParseTuple(args, "dddd", &x, &y, &outer, &inner)) {
 		return nullptr;
 	}
-	if (!hasPaint()) {
-		Py_RETURN_NONE;
-	}
-	const auto p = xfPoint(static_cast<float>(x), static_cast<float>(y));
-	const float s = avgScale();
-	track(rig::makeRing(p.x, p.y, static_cast<float>(outer) * s, static_cast<float>(inner) * s,
-						currentStyle()));
+	rig::ring(static_cast<float>(x), static_cast<float>(y), static_cast<float>(outer),
+			  static_cast<float>(inner));
 	Py_RETURN_NONE;
 }
 
@@ -589,8 +395,7 @@ PyObject* py_beginPath(PyObject*, PyObject*) {
 	if (!requireRt("beginPath")) {
 		return nullptr;
 	}
-	g_rt->path.clear();
-	g_rt->pathClosed = false;
+	rig::beginPath();
 	Py_RETURN_NONE;
 }
 
@@ -602,8 +407,7 @@ PyObject* py_moveTo(PyObject*, PyObject* args) {
 	if (!PyArg_ParseTuple(args, "dd", &x, &y)) {
 		return nullptr;
 	}
-	g_rt->path.push_back({static_cast<float>(x), static_cast<float>(y)});
-	g_rt->pathClosed = false;
+	rig::moveTo(static_cast<float>(x), static_cast<float>(y));
 	Py_RETURN_NONE;
 }
 
@@ -615,7 +419,7 @@ PyObject* py_lineTo(PyObject*, PyObject* args) {
 	if (!PyArg_ParseTuple(args, "dd", &x, &y)) {
 		return nullptr;
 	}
-	g_rt->path.push_back({static_cast<float>(x), static_cast<float>(y)});
+	rig::lineTo(static_cast<float>(x), static_cast<float>(y));
 	Py_RETURN_NONE;
 }
 
@@ -627,11 +431,8 @@ PyObject* py_curveTo(PyObject*, PyObject* args) {
 	if (!PyArg_ParseTuple(args, "dddddd", &x1, &y1, &x2, &y2, &x3, &y3)) {
 		return nullptr;
 	}
-	(void)x1;
-	(void)y1;
-	(void)x2;
-	(void)y2;
-	g_rt->path.push_back({static_cast<float>(x3), static_cast<float>(y3)});
+	rig::curveTo(static_cast<float>(x1), static_cast<float>(y1), static_cast<float>(x2),
+				 static_cast<float>(y2), static_cast<float>(x3), static_cast<float>(y3));
 	Py_RETURN_NONE;
 }
 
@@ -639,7 +440,7 @@ PyObject* py_closePath(PyObject*, PyObject*) {
 	if (!requireRt("closePath")) {
 		return nullptr;
 	}
-	g_rt->pathClosed = true;
+	rig::closePath();
 	Py_RETURN_NONE;
 }
 
@@ -647,20 +448,7 @@ PyObject* py_drawPath(PyObject*, PyObject*) {
 	if (!requireRt("drawPath")) {
 		return nullptr;
 	}
-	if (g_rt->path.size() < 2 || !hasPaint()) {
-		Py_RETURN_NONE;
-	}
-	std::vector<glm::vec2> pts;
-	pts.reserve(g_rt->path.size());
-	for (const auto& p : g_rt->path) {
-		pts.push_back(xfPoint(p.x, p.y));
-	}
-	if (pts.size() == 2) {
-		track(rig::makeLine(pts[0].x, pts[0].y, pts[1].x, pts[1].y, lineStyle()));
-	} else {
-		const bool closed = g_rt->pathClosed || g_rt->hasFill;
-		track(rig::makePolygon(std::move(pts), closed, currentStyle()));
-	}
+	rig::drawPath();
 	Py_RETURN_NONE;
 }
 
@@ -685,14 +473,14 @@ PyObject* py_page(PyObject*, PyObject* args) {
 		PyErr_SetString(PyExc_TypeError, "page() or page(w, h) or page(w, h, unit)");
 		return nullptr;
 	}
-	rig::makePage(*g_rt->ecs, static_cast<float>(w), static_cast<float>(h), unit);
-	g_rt->model = glm::mat4(1.f);
-	g_rt->matrixStack.clear();
+	rig::makePage(*rig::currentEcs(), static_cast<float>(w), static_cast<float>(h), unit);
+	rig::resetMatrix();
 	Py_RETURN_NONE;
 }
 
 PyObject* py_clear(PyObject*, PyObject*) {
-	destroyTracked();
+	rig::clearSketch();
+	rig::clearPages();
 	Py_RETURN_NONE;
 }
 
@@ -795,10 +583,11 @@ bool install(rigkit::rigPython& py, rigkit::MEcs* ecs, std::string* err) {
 		}
 		return false;
 	}
-	static Runtime rt;
-	rt.ecs = ecs;
-	g_rt = &rt;
-	resetStyle();
+	if (ecs) {
+		rig::setEcs(ecs);
+	}
+	rig::setSketchEntityHook(&placeCreated);
+	rig::resetSketch();
 	if (!injectModule()) {
 		if (err) {
 			*err = "failed to inject rig module";
@@ -817,13 +606,14 @@ bool install(rigkit::rigPython& py, rigkit::MEcs* ecs, std::string* err) {
 
 void clear() {
 #if defined(RIGPYTHON_HAS_EMBED)
-	destroyTracked();
+	rig::clearSketch();
+	rig::clearPages();
 #endif
 }
 
 int shapeCount() {
 #if defined(RIGPYTHON_HAS_EMBED)
-	return g_rt ? static_cast<int>(g_rt->entities.size()) : 0;
+	return rig::sketchShapeCount();
 #else
 	return 0;
 #endif
