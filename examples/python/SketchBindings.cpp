@@ -478,6 +478,18 @@ PyObject* py_page(PyObject*, PyObject* args) {
 	Py_RETURN_NONE;
 }
 
+PyObject* py_setPage(PyObject*, PyObject* args) {
+	if (!requireRt("setPage")) {
+		return nullptr;
+	}
+	int index = 0;
+	if (!PyArg_ParseTuple(args, "i", &index)) {
+		return nullptr;
+	}
+	rig::setPage(index);
+	Py_RETURN_NONE;
+}
+
 PyObject* py_clear(PyObject*, PyObject*) {
 	rig::clearSketch();
 	rig::clearPages();
@@ -518,6 +530,7 @@ PyMethodDef kMethods[] = {
 	{"closePath", py_closePath, METH_NOARGS, "closePath()"},
 	{"drawPath", py_drawPath, METH_NOARGS, "drawPath() - paint current path"},
 	{"page", py_page, METH_VARARGS, "page() or page(w, h[, unit]) - rig::makePage"},
+	{"setPage", py_setPage, METH_VARARGS, "setPage(index) - place later shapes on that page"},
 	{"clear", py_clear, METH_NOARGS, "clear() - destroy sketch entities"},
 	{nullptr, nullptr, 0, nullptr},
 };

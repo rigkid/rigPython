@@ -12,8 +12,8 @@ namespace sketch {
 /**
  * @brief Inject the example `rig` module - retained style, then ECS shapes.
  * @details Needs CPython embed. Wrappers over `rig/sketch.h` plus page
- * placement (`makePage` / `placeOnPage` / `clearPages`) which stays here so
- * the sketch layer does not depend on rigProject.
+ * placement (`makePage` / `setPage` / `placeOnPage` / `clearPages`) which
+ * stays here so the sketch layer does not depend on rigProject.
  */
 bool install(rigkit::rigPython& py, rigkit::MEcs* ecs, std::string* err = nullptr);
 
