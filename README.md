@@ -33,6 +33,22 @@ can add the same stacked board. Drag the canvas to pan, wheel to zoom. The
 **Pages** window switches Scroll vs One page and lists boards; PDF emit is **rigPdf**. Not a 1:1 port of another tool. Product packs inject
 their own helpers the same way (`rigcad`).
 
+## Raster scripts (`PythonRaster.h`)
+
+`runRasterScript(script, key, view, err)` runs a script over one RGBA
+raster - the core behind RigVJ's **Draw: Python** layers. The script
+gets `w`, `h`, `time`, `frame`, the incoming picture as `src` bytes,
+an `out` bytearray prefilled with a copy of it, and helpers
+`get_src(x, y)`, `get(x, y)`, `set(x, y, r, g, b, a=255, size=1)` and
+`fill(r, g, b, a=255)` (out-of-range reads return black, writes are
+ignored). Compiled code is cached per `key`; top-level variables
+persist between frames under the same key until the script text
+changes. `print()` is discarded while drawing. On failure `err`
+carries the traceback and `out` is left untouched so the caller can
+fall back to a last-good frame. Without the embed it returns false
+with an explanation. The host owns scaling and error display; this
+bridge owns only the interpreter side.
+
 ## Hero
 
 ```bash

@@ -15,6 +15,8 @@ add_library(${PACK_NAME} STATIC
 	src/rigPython.cpp
 	src/rigPython.h
 	src/PythonHost.h
+	src/PythonRaster.cpp
+	src/PythonRaster.h
 )
 target_link_libraries(${PACK_NAME} PUBLIC rigkit)
 target_include_directories(${PACK_NAME} PUBLIC

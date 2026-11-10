@@ -3,7 +3,7 @@
 #include <imgui.h>
 #include "app.h"
 
-SketchWindow::SketchWindow(PythonApp* app) : rigkit::IWindow("Sketch", 0), m_app(app) {}
+SketchWindow::SketchWindow(PythonApp* app) : rigkit::ImGuiPanel("Sketch", 0), m_app(app) {}
 
 void SketchWindow::renderContents() {
 	if (!m_app) {

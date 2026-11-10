@@ -1,9 +1,9 @@
 #pragma once
 
-#include "packs/rigImGui/src/IWindow.h"
+#include "packs/rigImGui/src/ImGuiPanel.h"
 class PythonApp;
 
-class SketchWindow : public rigkit::IWindow {
+class SketchWindow : public rigkit::ImGuiPanel {
   public:
 	explicit SketchWindow(PythonApp* app);
 
