@@ -253,11 +253,12 @@ bool PythonApp::runSmoke() {
 
 void PythonApp::setupUi() {
 	auto* ui = m_engine->getUiManager();
-	if (!ui || !ui->getWindowManager()) {
+	auto* mui = dynamic_cast<rigkit::Mui*>(ui);
+	if (!mui || !mui->getWindowManager()) {
 		spdlog::warn("python - no IMui");
 		return;
 	}
-	if (auto* mui = dynamic_cast<rigkit::Mui*>(ui)) {
+	if (mui) {
 		mui->setDockPassthroughCentral(true);
 		mui->setDockLayoutBuilder([mui](ImGuiID dockspaceId) {
 			ImGuiDockNode* node = ImGui::DockBuilderGetNode(dockspaceId);
@@ -282,7 +283,7 @@ void PythonApp::setupUi() {
 			mui->setDockLayoutBuilder(nullptr);
 		});
 	}
-	auto* wm = ui->getWindowManager();
+	auto* wm = mui->getWindowManager();
 	wm->createWindow<SketchWindow>(this);
 	wm->createWindow<rig::PagesWindow>();
 	wm->showWindow("Sketch");
