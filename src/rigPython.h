@@ -7,9 +7,9 @@
 namespace rigkit {
 
 /**
- * @brief Embedded Python host for artist sketches.
+ * @brief Embedded Python host for artist sketches and host script windows.
  * @details When CMake finds Python3 Development.Embed, `available()` is true and
- * `eval` / `runFile` execute source. Opt-in / desktop-first on Pi.
+ * `eval` / `runFile` / `runSource` execute source. Opt-in / desktop-first on Pi.
  */
 class rigPython : public IPack {
   public:
@@ -26,12 +26,20 @@ class rigPython : public IPack {
 	const std::vector<std::string>& libPaths() const { return m_libPaths; }
 
 	/**
-	 * @brief Execute a Python source string in the main module.
-	 * @return false on failure (see `lastError()` / `lastStdout()` still may hold text).
+	 * @brief Execute a Python source string in `__main__`.
+	 * @details Sketch hosts use this so successive reloads share module state.
+	 * Tracebacks name `<string>`. Replaces `lastStdout` / `lastError` for this run.
 	 */
 	bool eval(const std::string& code);
 
-	/** @brief Read a UTF-8 file and `eval` it. */
+	/**
+	 * @brief Run @p code as its own module, compiled under @p filename.
+	 * @details Globals do not leak into the next play. Tracebacks use @p filename.
+	 * Empty @p filename falls back to `<script>`.
+	 */
+	bool runSource(const std::string& code, const std::string& filename);
+
+	/** @brief Read a UTF-8 file and `runSource` it under that path. */
 	bool runFile(const std::string& path);
 
 	const std::string& lastError() const { return m_lastError; }
@@ -41,6 +49,7 @@ class rigPython : public IPack {
 	bool ensureInterpreter();
 	void applyLibPaths();
 	bool runPyString(const std::string& code);
+	bool runIsolated(const std::string& code, const std::string& filename);
 
 	bool m_available = false;
 	bool m_started = false;
