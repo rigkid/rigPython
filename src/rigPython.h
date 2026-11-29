@@ -42,6 +42,13 @@ class rigPython : public IPack {
 	/** @brief Read a UTF-8 file and `runSource` it under that path. */
 	bool runFile(const std::string& path);
 
+	/**
+	 * @brief Read a Unicode string from `__main__` after `eval`.
+	 * @details Empty / missing / non-str returns false and leaves @p out unchanged.
+	 * Does nothing useful after `runSource` (isolated module). No embed: false.
+	 */
+	bool getMainString(const char* name, std::string& out) const;
+
 	const std::string& lastError() const { return m_lastError; }
 	const std::string& lastStdout() const { return m_lastStdout; }
 

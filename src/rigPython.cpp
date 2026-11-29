@@ -328,6 +328,34 @@ bool rigPython::runFile(const std::string& path) {
 	return runSource(ss.str(), path);
 }
 
+bool rigPython::getMainString(const char* name, std::string& out) const {
+#if !defined(RIGPYTHON_HAS_EMBED)
+	(void)name;
+	(void)out;
+	return false;
+#else
+	if (!name || !*name || !m_available) {
+		return false;
+	}
+	PyObject* mainMod = PyImport_AddModule("__main__");
+	PyObject* dict = mainMod ? PyModule_GetDict(mainMod) : nullptr;
+	if (!dict) {
+		return false;
+	}
+	PyObject* obj = PyDict_GetItemString(dict, name);
+	if (!obj || !PyUnicode_Check(obj)) {
+		return false;
+	}
+	const char* s = PyUnicode_AsUTF8(obj);
+	if (!s) {
+		PyErr_Clear();
+		return false;
+	}
+	out.assign(s);
+	return true;
+#endif
+}
+
 } // namespace rigkit
 
 namespace {
