@@ -81,12 +81,14 @@ void PythonApp::bootstrapPacks() {
 	packs->registerPack<rigkit::rigProject>();
 	m_py = std::make_shared<rigkit::rigPython>();
 	packs->registerPack(m_py);
-	packs->registerPack<rigkit::rigImGui>();
-	rigkit::rigCodeEditor::Options opts;
-	opts.registerWindow = true;
-	opts.windowVisible = true;
-	opts.fontSize = 14.f;
-	packs->registerPack(std::make_shared<rigkit::rigCodeEditor>(opts));
+	if (!m_engine->isHeadless()) {
+		packs->registerPack<rigkit::rigImGui>();
+		rigkit::rigCodeEditor::Options opts;
+		opts.registerWindow = true;
+		opts.windowVisible = true;
+		opts.fontSize = 14.f;
+		packs->registerPack(std::make_shared<rigkit::rigCodeEditor>(opts));
+	}
 	packs->initAll();
 	packs->setupAll();
 }

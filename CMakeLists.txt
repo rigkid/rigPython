@@ -22,6 +22,7 @@ target_link_libraries(${PACK_NAME} PUBLIC rigkit)
 target_include_directories(${PACK_NAME} PUBLIC
 	$<BUILD_INTERFACE:${CMAKE_CURRENT_LIST_DIR}/src>
 )
+target_compile_definitions(${PACK_NAME} PUBLIC RIGKIT_HAS_RIGPYTHON=1)
 if(_rigPython_has_embed)
 	target_compile_definitions(${PACK_NAME} PUBLIC RIGPYTHON_HAS_EMBED=1)
 	target_link_libraries(${PACK_NAME} PUBLIC Python3::Python)

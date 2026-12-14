@@ -54,7 +54,7 @@ bridge owns only the interpreter side.
 ```bash
 cmake -S packs/rigPython/examples/python -B packs/rigPython/examples/python/build
 cmake --build packs/rigPython/examples/python/build
-./packs/rigPython/examples/python/build/bin/python --smoke
+./packs/rigPython/examples/python/build/bin/example-python --smoke
 ```
 
 `--smoke` runs `data/sketch.py`, requires spawned shapes, and exits.
