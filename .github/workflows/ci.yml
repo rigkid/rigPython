@@ -66,4 +66,5 @@ jobs:
 
       - name: Embed smoke
         working-directory: host
-        run: "./packs/${PACK}/examples/${HERO}/build/bin/${HERO} --smoke"
+        # examples/<name> under packs/ becomes example-<name> via add_rigkit_application.
+        run: "./packs/${PACK}/examples/${HERO}/build/bin/example-${HERO} --smoke"
