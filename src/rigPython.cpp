@@ -103,12 +103,11 @@ namespace {
 
 #if defined(RIGPYTHON_HAS_EMBED)
 bool installCapture(std::string& err) {
-	const char* prelude =
-		"import sys, io\n"
-		"_rig_out = io.StringIO()\n"
-		"_rig_err = io.StringIO()\n"
-		"sys.stdout = _rig_out\n"
-		"sys.stderr = _rig_err\n";
+	const char* prelude = "import sys, io\n"
+						  "_rig_out = io.StringIO()\n"
+						  "_rig_err = io.StringIO()\n"
+						  "sys.stdout = _rig_out\n"
+						  "sys.stderr = _rig_err\n";
 	if (PyRun_SimpleString(prelude) != 0) {
 		err = "failed to install stdout capture";
 		PyErr_Clear();
@@ -157,9 +156,9 @@ std::string formatException() {
 	std::string errText;
 	PyObject* errMod = PyImport_ImportModule("traceback");
 	if (errMod && value) {
-		PyObject* format = PyObject_CallMethod(errMod, "format_exception", "OOO",
-											   type ? type : Py_None, value,
-											   traceback ? traceback : Py_None);
+		PyObject* format =
+			PyObject_CallMethod(errMod, "format_exception", "OOO", type ? type : Py_None, value,
+								traceback ? traceback : Py_None);
 		if (format && PyList_Check(format)) {
 			for (Py_ssize_t i = 0; i < PyList_Size(format); ++i) {
 				PyObject* line = PyList_GetItem(format, i);
@@ -237,8 +236,8 @@ bool rigPython::runIsolated(const std::string& code, const std::string& filename
 		m_lastStdout = pullCapture("_rig_out");
 		const std::string captured = pullCapture("_rig_err");
 		restoreStreams();
-		m_lastError = !errText.empty() ? errText
-									   : (!captured.empty() ? captured : "Python compile failed");
+		m_lastError =
+			!errText.empty() ? errText : (!captured.empty() ? captured : "Python compile failed");
 		return false;
 	}
 

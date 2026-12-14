@@ -1,25 +1,25 @@
 #include "app.h"
 
-#include "core/pack/MPack.h"
-#include "core/RigKitEngine.h"
-#include "core/util/AppPaths.h"
 #include "rendering/U_gladGlfw.h"
+#include "SketchBindings.h"
+#include "SketchWindow.h"
+#include "core/RigKitEngine.h"
+#include "core/pack/MPack.h"
+#include "core/util/AppPaths.h"
+#include "imgui_internal.h"
 #include "packs/rigCodeEditor/src/rigCodeEditor.h"
 #include "packs/rigComponent/src/CAssetRef.h"
 #include "packs/rigComponent/src/CCode.h"
 #include "packs/rigComponent/src/rigComponent.h"
-#include "packs/rigImGui/src/Mui.h"
-#include "packs/rigImGui/src/MWindow.h"
-#include "packs/rigImGui/src/rigImGui.h"
 #include "packs/rigDocumentShell/src/PagesWindow.h"
+#include "packs/rigImGui/src/MWindow.h"
+#include "packs/rigImGui/src/Mui.h"
+#include "packs/rigImGui/src/rigImGui.h"
 #include "packs/rigProject/src/rig/pages.h"
 #include "packs/rigProject/src/rigProject.h"
 #include "packs/rigPython/src/PythonHost.h"
 #include "packs/rigPython/src/rigPython.h"
 #include "packs/rigSystems/src/rigSystems.h"
-#include "imgui_internal.h"
-#include "SketchBindings.h"
-#include "SketchWindow.h"
 
 #include <cmath>
 #include <filesystem>
@@ -42,7 +42,7 @@ void canvasScroll(GLFWwindow* w, double x, double y) {
 		gNav->addCanvasScroll(static_cast<float>(x), static_cast<float>(y));
 	}
 }
-}
+} // namespace
 
 PythonApp::PythonApp() {
 	window().width = 1100;
