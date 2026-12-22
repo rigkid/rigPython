@@ -287,7 +287,7 @@ void PythonApp::setupUi() {
 	}
 	auto* wm = mui->getWindowManager();
 	wm->createWindow<SketchWindow>(this);
-	wm->createWindow<rig::PagesWindow>();
+	wm->createWindow<rigkit::PagesWindow>();
 	wm->showWindow("Sketch");
 	wm->showWindow("Pages");
 }
