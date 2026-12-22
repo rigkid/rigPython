@@ -98,7 +98,7 @@ bool PythonApp::installBindings() {
 		m_error = "rigPython not registered";
 		return false;
 	}
-	m_py->addLibPath(AppPaths::getDataDir());
+	m_py->addLibPath(rigkit::appPaths::getDataDir());
 	std::string err;
 	if (!sketch::install(*m_py, m_engine->getECSManager(), &err)) {
 		m_error = err;
@@ -113,7 +113,7 @@ bool PythonApp::seedSketch() {
 		m_error = "no ECS";
 		return false;
 	}
-	m_sketchPath = AppPaths::joinPath(AppPaths::getDataDir(), rigkit::python::kDefaultSketchName);
+	m_sketchPath = rigkit::appPaths::joinPath(rigkit::appPaths::getDataDir(), rigkit::python::kDefaultSketchName);
 	std::ifstream in(m_sketchPath, std::ios::binary);
 	if (!in) {
 		m_error = "cannot open " + m_sketchPath;
@@ -342,7 +342,7 @@ void PythonApp::maybeScreenshot(float dt) {
 	}
 
 	namespace fs = std::filesystem;
-	const fs::path exportDir = fs::path(AppPaths::getDataDir()) / "export";
+	const fs::path exportDir = fs::path(rigkit::appPaths::getDataDir()) / "export";
 	fs::path newest;
 	std::error_code ec;
 	fs::file_time_type newestTime{};

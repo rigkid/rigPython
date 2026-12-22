@@ -20,8 +20,8 @@ auto py = std::make_shared<rigkit::rigPython>();
 packs->registerPack(py);
 // after init/setup:
 if (py->available()) {
-	py->addLibPath(AppPaths::getDataDir());
-	py->runFile(AppPaths::joinPath(AppPaths::getDataDir(), "sketch.py"));
+	py->addLibPath(rigkit::appPaths::getDataDir());
+	py->runFile(rigkit::appPaths::joinPath(rigkit::appPaths::getDataDir(), "sketch.py"));
 }
 ```
 
